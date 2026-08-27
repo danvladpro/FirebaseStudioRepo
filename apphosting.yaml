@@ -74,7 +74,8 @@ env:
   # Stripe price IDs are not sensitive; plain values keep them visible in config.
   - variable: STRIPE_ONE_WEEK_PRICE_ID
     #value: price_1TkL7d1NkaH9ToJzYEvjEm5I
-    value: price_1U3Lfi1krntNVoIo8LxJfv2O #PROD
+    #value: price_1U3Lfi1krntNVoIo8LxJfv2O #PROD - EUR only, superseded
+    value: price_1U9Aax1krntNVoIoqRTV3ROn #PROD - multi-currency
 
 
   - variable: STRIPE_ONE_MONTH_PRICE_ID
