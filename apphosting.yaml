@@ -80,7 +80,7 @@ env:
 
   - variable: STRIPE_ONE_MONTH_PRICE_ID
     #value: price_1TkL9V1NkaH9ToJzk1BhDsdo
-    value: price_1U3Lbk1krntNVoIojopU4QdT # PROD
+    value: price_1U9Aqc1krntNVoIoVHco68Wz # PROD
 
   # --- Secrets (Secret Manager, runtime only) -----------------------------
   - variable: FIREBASE_SERVICE_ACCOUNT_KEY
