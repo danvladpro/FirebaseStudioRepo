@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { useAuth, useAuthHint } from "@/components/auth-provider";
+import { SignupLink } from "./signup-link";
 import styles from "./landing.module.css";
 
 const cx = (...keys: string[]) => keys.map((k) => styles[k]).filter(Boolean).join(" ");
@@ -23,9 +24,9 @@ function HeroPrimaryCtaInner() {
   }
 
   return (
-    <Link href="/signup" className={cx("btn", "btn-primary-lg")}>
+    <SignupLink location="hero" className={cx("btn", "btn-primary-lg")}>
       Start Free — No Card Needed
-    </Link>
+    </SignupLink>
   );
 }
 

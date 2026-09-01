@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { createUserProfile } from '@/app/actions/create-user-profile';
+import { readAttribution } from '@/lib/attribution';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,7 +51,7 @@ export default function SignupPage() {
       await sendEmailVerification(user);
 
       const token = await user.getIdToken();
-      await createUserProfile(token, user.email ?? '');
+      await createUserProfile(token, user.email ?? '', readAttribution() ?? undefined);
 
       sessionStorage.setItem('verifyEmailCooldownExpiry', String(Date.now() + 60_000));
       router.push('/verify-email');

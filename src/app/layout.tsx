@@ -3,6 +3,8 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { AuthProvider } from '@/components/auth-provider';
 import { Toaster } from '@/components/ui/toaster';
+import { CookieConsentBanner } from '@/components/cookie-consent-banner';
+import { AttributionCapture } from '@/components/attribution-capture';
 import { Suspense } from 'react';
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/seo';
 
@@ -51,6 +53,8 @@ export default function RootLayout({
       <body>
         <AuthProvider>
           {children}
+          <AttributionCapture />
+          <CookieConsentBanner />
         </AuthProvider>
         <Toaster />
       </body>

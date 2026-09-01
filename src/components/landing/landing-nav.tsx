@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { useAuth, useAuthHint } from "@/components/auth-provider";
 import { UserMenu } from "@/components/user-menu";
 import { Logo } from "@/components/logo";
+import { SignupLink } from "./signup-link";
 import styles from "./landing.module.css";
 
 function NavContent() {
@@ -32,9 +33,9 @@ function NavContent() {
               <Link href="/login" className={`${styles.btn} ${styles["btn-ghost"]}`}>
                 Sign In
               </Link>
-              <Link href="/signup" className={`${styles.btn} ${styles["btn-primary"]}`}>
+              <SignupLink location="nav" className={`${styles.btn} ${styles["btn-primary"]}`}>
                 Sign Up Free
-              </Link>
+              </SignupLink>
             </>
           )}
         </div>

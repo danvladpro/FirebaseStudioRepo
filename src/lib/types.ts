@@ -244,6 +244,37 @@ export interface UserSurvey {
   completedAt?: string;
 }
 
+// Where the visitor came from, parsed on the landing page and attached to the
+// profile at signup. Written server-side only (see firestore.rules). Absent for
+// direct visits. `visitorId` is present only when analytics consent was granted.
+export interface Attribution {
+  source?: string;      // utm_source | 'google-ads' | 'linkedin-ads' | referrer host
+  medium?: string;
+  campaign?: string;
+  content?: string;
+  term?: string;
+  gclid?: string;       // Google Ads click id
+  liFatId?: string;     // LinkedIn Ads click id (li_fat_id)
+  referrer?: string;    // external referrer hostname only
+  landingPath?: string;
+  visitorId?: string;
+  consent: 'granted' | 'denied' | 'unknown';
+  capturedAt: string;   // ISO
+}
+
+// First-time-only timestamps for each conversion step. Written server-side by
+// `recordFunnelStep` (src/lib/funnel.ts); never writable by the client.
+export interface FunnelTimestamps {
+  signedUpAt?: string;
+  surveyCompletedAt?: string;       // implies email verified — the survey sits behind that gate
+  primerCompletedAt?: string;
+  freeChallengeCompletedAt?: string; // first 100% on the free challenge
+  freeDrillCompletedAt?: string;     // first 100% on the free drill
+  checkoutStartedAt?: string;
+  paidAt?: string;
+  paidPlan?: string;
+}
+
 export interface UserProfile {
   email: string;
   name?: string;
@@ -263,6 +294,8 @@ export interface UserProfile {
   platform?: 'mac' | 'windows';
   preview?: boolean;
   primerCompleted?: boolean;
+  attribution?: Attribution;
+  funnel?: FunnelTimestamps;
 }
 
     

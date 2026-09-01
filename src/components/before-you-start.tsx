@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "./auth-provider";
 import { db } from "@/lib/firebase";
 import { doc, updateDoc } from "firebase/firestore";
+import { trackFunnelStep } from "@/app/actions/track-funnel-step";
 import {
   BookOpen, Check, ArrowRight, Zap, X,
   Layers, Target, Dumbbell, Timer, Repeat, Trophy, Heart, RotateCcw,
@@ -1504,6 +1505,10 @@ export function BeforeYouStart({ primerCompleted = false }: { primerCompleted?: 
     setSaving(true);
     try {
       await updateDoc(doc(db, "users", user.uid), { primerCompleted: true });
+      // Conversion funnel: primer done. Best effort, never blocks.
+      user.getIdToken()
+        .then(firebaseToken => trackFunnelStep({ firebaseToken, step: 'primer_completed' }))
+        .catch(() => {});
       setOpen(false);
     } catch (e) {
       console.error("Failed to save primer completion:", e);

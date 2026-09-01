@@ -1,7 +1,7 @@
 # Cookie consent banner + first-party ad conversion tracking
 
 **Date:** 2026-09-01
-**Status:** Proposed design, pending approval
+**Status:** Phases 1–2 implemented (branch `claude/cookie-banner-conversion-tracking-s5gzfh`); phases 3–4 pending
 
 ## Goal
 
@@ -71,7 +71,7 @@ So the split is:
 
 ### 4. Attribution: consent-gated storage + a no-storage fallback
 
-On `/`, parse `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `gclid`, `fbclid`, `ref` and `document.referrer`.
+On `/`, parse `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `gclid` (Google Ads), `li_fat_id` (LinkedIn Ads), `ref` and `document.referrer`.
 
 - **Always** (no consent needed): the landing view is counted with `{ source, campaign }` taken straight from the URL. Nothing is stored on the device.
 - **After "Accept"**: the parsed attribution is written to `sessionStorage['nx-attrib']` (first-touch; never overwritten within the session) plus a random `nx-vid` in `localStorage`. On signup both are sent to `createUserProfile` and stored on the profile.
@@ -94,7 +94,7 @@ export interface Attribution {
   content?: string;
   term?: string;
   gclid?: string;
-  fbclid?: string;
+  liFatId?: string;    // LinkedIn Ads click id (li_fat_id)
   referrer?: string;   // hostname only
   landingPath?: string;
   visitorId?: string;  // only when consent was granted
@@ -206,10 +206,10 @@ Optional later: section-reached counters on `/` via `IntersectionObserver` (`fea
 The plan above tells *you* what happened. It does **not** tell Google Ads / Meta which clicks converted, which is what their bidding optimises on. If that is wanted:
 
 - **Google Ads:** either (a) load `gtag.js` only after consent with Consent Mode v2 defaults set to `denied`, and fire `sign_up` and `purchase` conversion events; or (b) **server-side offline conversion upload** using the `gclid` already stored on the profile — no script, no cookie, done from a small scheduled job or straight from the webhook. (b) is the better fit for this app: it works even for "Only necessary" visitors *if* the gclid came through the URL-forwarding fallback, and it keeps the client bundle clean. It still needs a legal-basis note in the policy.
-- **Meta:** Conversions API with `fbclid`, same shape as (b).
+- **LinkedIn Ads:** Conversions API with the stored `li_fat_id`, same shape as (b).
 - In both cases the policy sentence "we do not use advertising, tracking, or profiling cookies" must be revised **before** shipping (a). It stays true under (b).
 
-Which ad platform is in use is not stated anywhere in the repo; the design is platform-agnostic until Phase 4.
+Ad platforms in use: Google Ads and LinkedIn Ads (confirmed 2026-09-01).
 
 ## Phases and effort
 

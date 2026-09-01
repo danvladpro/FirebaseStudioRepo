@@ -16,12 +16,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { Crown, Settings, Clock, LifeBuoy, HelpCircle, ScrollText, LayoutDashboard } from 'lucide-react';
+import { Crown, Settings, Clock, LifeBuoy, HelpCircle, ScrollText, LayoutDashboard, Cookie } from 'lucide-react';
 import React from 'react';
 import { EditProfileModal } from './edit-profile-modal';
 import { differenceInDays, formatDistanceToNow } from 'date-fns';
 import { SupportModal } from './support-modal';
 import { LegalSheet } from './legal-sheet';
+import { openCookieSettings } from './cookie-consent-banner';
 
 /**
  * The signed-in user avatar + dropdown menu. Shared by the dashboard header
@@ -163,6 +164,10 @@ export function UserMenu() {
           <DropdownMenuItem onSelect={() => setIsLegalSheetOpen(true)}>
             <ScrollText className="mr-2 h-4 w-4" />
             Terms &amp; Privacy
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={openCookieSettings}>
+            <Cookie className="mr-2 h-4 w-4" />
+            Cookie settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleLogout}>

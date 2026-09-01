@@ -2,7 +2,9 @@
 
 import { z } from 'zod';
 import Stripe from 'stripe';
-import { adminAuth } from '@/lib/firebase-admin';
+import { adminAuth, adminDb } from '@/lib/firebase-admin';
+import { recordFunnelStep } from '@/lib/funnel';
+import type { UserProfile } from '@/lib/types';
 
 const CreateCheckoutSessionInputSchema = z.object({
   firebaseToken: z.string(),
@@ -47,6 +49,16 @@ export async function createCheckoutSession(input: CreateCheckoutSessionInput) {
 
     const YOUR_DOMAIN = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
 
+    // Surface the acquiring campaign inside Stripe too, so revenue can be
+    // reconciled per campaign from the Stripe dashboard. Best effort.
+    let campaign: string | undefined;
+    try {
+      const profile = (await adminDb.collection('users').doc(userId).get()).data() as UserProfile | undefined;
+      campaign = profile?.attribution?.campaign ?? profile?.attribution?.source;
+    } catch {
+      campaign = undefined;
+    }
+
     let customer: Stripe.Customer | undefined;
     if (userEmail) {
       const customers = await stripe.customers.list({ email: userEmail, limit: 1 });
@@ -69,8 +81,16 @@ export async function createCheckoutSession(input: CreateCheckoutSessionInput) {
       metadata: {
         firebaseUID: userId,
         plan,
+        ...(campaign ? { campaign: campaign.slice(0, 200) } : {}),
       },
     });
+
+    // Conversion funnel: checkout started. Idempotent, never blocks checkout.
+    try {
+      await recordFunnelStep(userId, 'checkout_started');
+    } catch (funnelError) {
+      console.error('Failed to record checkout_started:', funnelError);
+    }
 
     return { sessionId: session.id, url: session.url };
   } catch (error: any) {

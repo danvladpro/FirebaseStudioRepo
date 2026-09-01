@@ -16,6 +16,7 @@ import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { trackFunnelStep } from '@/app/actions/track-funnel-step';
 
 type Platform = 'Windows' | 'Mac';
 
@@ -52,7 +53,6 @@ export default function SurveyPage() {
   const [platform, setPlatform] = useState<Platform | ''>('');
   const [missingKeys, setMissingKeys] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [analyticsData, setAnalyticsData] = useState<Record<string, string | undefined>>({});
   const router = useRouter();
   const { user, loading } = useAuth();
   const { toast } = useToast();
@@ -68,34 +68,9 @@ export default function SurveyPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const getOS = () => {
-      const userAgent = window.navigator.userAgent;
-      if (userAgent.indexOf("Win") !== -1) return "Windows";
-      if (userAgent.indexOf("Mac") !== -1) return "MacOS";
-      if (userAgent.indexOf("Linux") !== -1) return "Linux";
-      return "Other";
-    };
-
-    const getBrowser = () => {
-      const userAgent = window.navigator.userAgent;
-      if (userAgent.indexOf("Firefox") > -1) return "Firefox";
-      if (userAgent.indexOf("Opera") > -1 || userAgent.indexOf("OPR") > -1) return "Opera";
-      if (userAgent.indexOf("Trident") > -1) return "Internet Explorer";
-      if (userAgent.indexOf("Edge") > -1) return "Edge";
-      if (userAgent.indexOf("Chrome") > -1) return "Chrome";
-      if (userAgent.indexOf("Safari") > -1) return "Safari";
-      return "Other";
-    };
-
-    const os = getOS();
     // Pre-select the keyboard platform from the detected OS (user can change it).
-    setPlatform(prev => prev || (os === 'MacOS' ? 'Mac' : 'Windows'));
-
-    setAnalyticsData({
-      os,
-      browser: getBrowser(),
-      country: "Not Detected",
-    });
+    const isMac = window.navigator.userAgent.indexOf("Mac") !== -1;
+    setPlatform(prev => prev || (isMac ? 'Mac' : 'Windows'));
   }, []);
 
   const handleNextStep = () => {
@@ -158,8 +133,11 @@ export default function SurveyPage() {
         },
         missingKeys,
         platform: platform === 'Mac' ? 'mac' : 'windows',
-        analytics: analyticsData,
       });
+      // Conversion funnel: onboarding complete. Best effort, never blocks.
+      user.getIdToken()
+        .then(firebaseToken => trackFunnelStep({ firebaseToken, step: 'survey_completed' }))
+        .catch(() => {});
       router.push('/dashboard');
     } catch {
       setIsSubmitting(false);

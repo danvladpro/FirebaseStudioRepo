@@ -2,6 +2,8 @@ import Link from "next/link";
 import styles from "./landing.module.css";
 import { HeroPrimaryCta } from "./landing-hero-cta";
 import { ContactSalesCta, ContactFooterLink } from "./contact-modal";
+import { SignupLink } from "./signup-link";
+import { CookieSettingsLink } from "@/components/cookie-settings-link";
 
 const cx = (...keys: string[]) => keys.map((k) => styles[k]).filter(Boolean).join(" ");
 
@@ -382,9 +384,9 @@ export function LandingContent() {
                   <span className={styles["pf-check"]}><Check /></span> 7 days full access
                 </li>
               </ul>
-              <Link href="/signup" className={cx("pricing-cta", "cta-border")}>
+              <SignupLink location="pricing-week" className={cx("pricing-cta", "cta-border")}>
                 Try for Free
-              </Link>
+              </SignupLink>
             </div>
 
             {/* 1 Month (featured) */}
@@ -411,9 +413,9 @@ export function LandingContent() {
                   <span className={styles["pf-check"]}><Check /></span> 30 days full access
                 </li>
               </ul>
-              <Link href="/signup" className={cx("pricing-cta", "cta-green")}>
+              <SignupLink location="pricing-month" className={cx("pricing-cta", "cta-green")}>
                 Try for Free
-              </Link>
+              </SignupLink>
             </div>
 
             {/* Corporate */}
@@ -444,7 +446,7 @@ export function LandingContent() {
             </div>
           </div>
           <p className={styles["pricing-note"]}>
-            Not ready to pay? <Link href="/signup">Start for free</Link> — flashcards and some challenges are always free.
+            Not ready to pay? <SignupLink location="pricing-note">Start for free</SignupLink> — flashcards and some challenges are always free.
           </p>
         </div>
       </section>
@@ -476,7 +478,7 @@ export function LandingContent() {
             </div>
             <div className={styles["footer-col"]}>
               <h4>Account</h4>
-              <Link href="/signup">Sign Up</Link>
+              <SignupLink location="footer">Sign Up</SignupLink>
               <Link href="/login">Sign In</Link>
               <Link href="/dashboard">Dashboard</Link>
             </div>
@@ -484,6 +486,7 @@ export function LandingContent() {
               <h4>Support</h4>
               <Link href="/help">Help Center</Link>
               <ContactFooterLink />
+              <CookieSettingsLink />
             </div>
           </div>
           <div className={styles["footer-bottom"]}>

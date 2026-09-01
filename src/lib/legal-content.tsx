@@ -315,6 +315,15 @@ export function LegalContent() {
                 used to personalise your experience and improve the Service.
               </li>
               <li>
+                <span className="font-medium">Campaign attribution.</span>{" "}
+                If you arrive from one of our adverts or a link we share, the address may
+                carry campaign tags (for example <code>utm_campaign</code> or an ad click
+                identifier). We record which campaign brought you here and, on your account,
+                which onboarding steps you complete and whether you purchase, so we can tell
+                which adverts work. We do not build a profile of you and we do not share
+                this with anyone.
+              </li>
+              <li>
                 <span className="font-medium">Survey responses.</span>{" "}
                 If you complete the onboarding survey, we collect your responses to
                 understand your experience level and goals.
@@ -457,15 +466,21 @@ export function LegalContent() {
             <ul className="space-y-2 list-none pl-0">
               <li>
                 <span className="font-medium">Strictly necessary cookies.</span>{" "}
-                Required for the Service to function — for example, keeping you logged in.
-                These are set automatically and do not require your consent.
+                Required for the Service to function — for example, keeping you logged in
+                (<code>auth-present</code>) and remembering your cookie choice
+                (<code>nx-consent</code>, kept for 180 days). These are set automatically
+                and do not require your consent.
               </li>
               <li>
-                <span className="font-medium">Analytics cookies.</span>{" "}
-                Used by Google Analytics (configured with IP anonymisation and without
-                advertising features) to understand how visitors use the Service. These are
-                only placed with your consent, which you can provide or withdraw via the
-                cookie banner or the cookie settings link.
+                <span className="font-medium">Analytics storage.</span>{" "}
+                Only if you choose &ldquo;Accept analytics&rdquo;, we store a random visitor
+                identifier (<code>nx-vid</code>) and the campaign tags from the address you
+                arrived on (<code>nx-attrib</code>, for the current browser session only) in
+                your browser. These let us count how many visitors from a given advert go on
+                to create an account. They contain no personal details. Without your consent
+                we only keep aggregate counts that are not linked to your browser. If we use
+                Google Analytics in future, it will be configured with IP anonymisation and
+                without advertising features, and will run only with this same consent.
               </li>
               <li>
                 We do <span className="font-medium">not</span> use advertising, tracking,

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { createUserProfile } from '@/app/actions/create-user-profile';
+import { readAttribution } from '@/lib/attribution';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
@@ -76,7 +77,7 @@ export function GoogleSignInButton({
       // That existence check (rather than `isNewUser`) means a sign-in that
       // died before the write landed is repaired on the next attempt.
       const token = await user.getIdToken();
-      await createUserProfile(token, user.email ?? '');
+      await createUserProfile(token, user.email ?? '', readAttribution() ?? undefined);
 
       // Google has already verified the address, so the /verify-email gate is a
       // no-op here. AuthProvider's survey gate takes over and sends first-time

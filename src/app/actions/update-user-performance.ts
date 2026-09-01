@@ -6,6 +6,8 @@ import { PerformanceRecord } from '@/lib/types';
 import { z } from 'zod';
 import { CHALLENGE_SETS } from '@/lib/challenges';
 import { DRILL_SET } from '@/lib/drills';
+import { recordFunnelStep } from '@/lib/funnel';
+import { FREE_CHALLENGE_ID, FREE_DRILL_ID } from '@/lib/analytics';
 
 const UpdateUserPerformanceSchema = z.object({
     firebaseToken: z.string(),
@@ -88,6 +90,19 @@ export async function updateUserPerformance(input: z.infer<typeof UpdateUserPerf
                 });
             }
         });
+
+        // Conversion funnel: first perfect run of the free challenge / drill.
+        // Idempotent, and never allowed to fail the save above.
+        if (score === 100 && (setId === FREE_CHALLENGE_ID || setId === FREE_DRILL_ID)) {
+            try {
+                await recordFunnelStep(
+                    uid,
+                    setId === FREE_CHALLENGE_ID ? 'free_challenge_completed' : 'free_drill_completed'
+                );
+            } catch (funnelError) {
+                console.error("Failed to record funnel step:", funnelError);
+            }
+        }
 
         return { success: true, newBest: isNewBest };
 

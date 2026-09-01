@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { adminDb } from '@/lib/firebase-admin';
+import { recordFunnelStep } from '@/lib/funnel';
 import { addDays, addMonths } from 'date-fns';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -41,6 +42,17 @@ async function grantPremiumAccess(session: Stripe.Checkout.Session) {
   });
 
   console.log(`✅ User ${userId} granted ${plan} premium access.`);
+
+  // Conversion funnel: paid. Idempotent, so Stripe retries and the two
+  // success paths above can't double count. Never fails the webhook.
+  try {
+    await recordFunnelStep(userId, 'purchase_completed', {
+      plan,
+      amountCents: session.amount_total,
+    });
+  } catch (funnelError) {
+    console.error('Failed to record purchase_completed:', funnelError);
+  }
 }
 
 export async function POST(req: NextRequest) {

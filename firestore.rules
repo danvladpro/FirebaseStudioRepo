@@ -8,6 +8,8 @@ service cloud.firestore {
     // 'masteryCertificateId' is only set by the server after earning mastery.
     // 'signUpMethod' is derived from the Firebase Auth provider record by the
     // server (Admin SDK) — a client must never be able to claim it.
+    // 'attribution' and 'funnel' are conversion-tracking fields written only by
+    // server code (create-user-profile, funnel.ts); clients may not touch them.
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
 
@@ -15,14 +17,24 @@ service cloud.firestore {
         && request.auth.uid == userId
         && !('preview' in request.resource.data)
         && !('subscription' in request.resource.data)
-        && !('signUpMethod' in request.resource.data);
+        && !('signUpMethod' in request.resource.data)
+        && !('attribution' in request.resource.data)
+        && !('funnel' in request.resource.data);
 
       allow update: if request.auth != null
         && request.auth.uid == userId
         && !('preview' in request.resource.data.diff(resource.data).affectedKeys())
         && !('subscription' in request.resource.data.diff(resource.data).affectedKeys())
         && !('masteryCertificateId' in request.resource.data.diff(resource.data).affectedKeys())
-        && !('signUpMethod' in request.resource.data.diff(resource.data).affectedKeys());
+        && !('signUpMethod' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('attribution' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('funnel' in request.resource.data.diff(resource.data).affectedKeys());
+    }
+
+    // Aggregate conversion counters (metrics/{YYYY-MM-DD}, metrics/all-time).
+    // Written by the Admin SDK only; never readable or writable by clients.
+    match /metrics/{docId} {
+      allow read, write: if false;
     }
 
     // Support tickets: authenticated users can create only.

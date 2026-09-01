@@ -266,7 +266,9 @@ NEXT_PUBLIC_APP_URL          # e.g. http://localhost:9002
 
 The free tier exposes exactly two items, identified by hardcoded IDs:
 - **Free challenge**: `id: 'free-trial'` (`src/lib/challenges.ts`)
-- **Free drill**: `id: 'strikethrough-undo'` (`src/lib/drills.ts`)
+- **Free drill**: `id: 'free-trial-drill'` (`src/lib/drills.ts`)
+
+Both IDs are also exported as `FREE_CHALLENGE_ID` / `FREE_DRILL_ID` from `src/lib/analytics.ts` — the conversion funnel keys off them.
 
 Locking logic is in `src/components/home-page-client.tsx` — `isChallengeLocked` (challenge cards) and the `nextIncompleteChallenge` / `nextIncompleteDrill` filters for the "Next Up" banner.
 
@@ -277,6 +279,17 @@ Locking logic is in `src/components/home-page-client.tsx` — `isChallengeLocked
 - `onUpgradeClick?: () => void` — wire to `setIsPremiumModalOpen(true)` from the parent
 
 ---
+
+## Analytics & Cookie Consent
+
+First-party only — no third-party analytics SDK, no consent-management vendor. Design: `docs/superpowers/specs/2026-09-01-consent-banner-and-conversion-tracking-design.md`.
+
+- **`src/lib/consent.ts`** — the `nx-consent` cookie (`granted` / `denied`). **Never load a third-party tag or write anything analytics-related to the browser unless `getConsent() === 'granted'`.**
+- **`src/lib/attribution.ts`** — parses `utm_*`, `gclid` (Google Ads), `li_fat_id` (LinkedIn Ads) and the referrer on the first URL of a page load. Stored in `sessionStorage` only with consent; otherwise held in memory for the SPA session and forwarded on the landing CTAs via `<SignupLink>` (`src/components/landing/signup-link.tsx`). Any new signup link on the landing page must use `SignupLink`, not a bare `<Link href="/signup">`.
+- **`src/lib/track.ts` → `POST /api/track`** — anonymous, allow-listed events (`landing_view`, `consent_choice`, `cta_click`, `signup_view`, `exit_poll`) that only increment counters on `metrics/{YYYY-MM-DD}` and `metrics/all-time`. Add new event names to `ANONYMOUS_EVENTS` in `src/lib/analytics.ts` **and** to `incrementsFor` in the route.
+- **`src/lib/funnel.ts` (server-only) `recordFunnelStep(uid, step)`** — writes `users/{uid}.funnel.<step>At` once and bumps the matching counter. Idempotent; every caller wraps it in try/catch so analytics can never break signup, saving results, checkout or the Stripe webhook. Client-originated steps (survey, primer) go through the `trackFunnelStep` server action.
+- `attribution`, `funnel` (on the profile) and the whole `metrics` collection are server-only in `firestore.rules`.
+- The banner (`cookie-consent-banner.tsx`) shows to everyone until a choice is made; "Cookie settings" (landing footer + user menu) reopens it. Set `NEXT_PUBLIC_DISABLE_CONSENT_BANNER=1` locally to hide it; `NEXT_PUBLIC_DISABLE_ANALYTICS=1` to silence `track()`.
 
 ## Landing Page (`/`)
 
