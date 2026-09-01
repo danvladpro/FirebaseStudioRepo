@@ -203,7 +203,7 @@ Optional later: section-reached counters on `/` via `IntersectionObserver` (`fea
 
 ## Phase 4 (optional): feeding conversions back to the ad platform
 
-The plan above tells *you* what happened. It does **not** tell Google Ads / Meta which clicks converted, which is what their bidding optimises on. If that is wanted:
+The plan above tells *you* what happened. It does **not** tell Google Ads / LinkedIn Ads which clicks converted, which is what their bidding optimises on. If that is wanted:
 
 - **Google Ads:** either (a) load `gtag.js` only after consent with Consent Mode v2 defaults set to `denied`, and fire `sign_up` and `purchase` conversion events; or (b) **server-side offline conversion upload** using the `gclid` already stored on the profile — no script, no cookie, done from a small scheduled job or straight from the webhook. (b) is the better fit for this app: it works even for "Only necessary" visitors *if* the gclid came through the URL-forwarding fallback, and it keeps the client bundle clean. It still needs a legal-basis note in the policy.
 - **LinkedIn Ads:** Conversions API with the stored `li_fat_id`, same shape as (b).
